@@ -14,7 +14,7 @@ namespace :api, defaults: { format: :json } do
       end
     end
 
-    resources :events, only: [:index]
+    resources :events, only: [:index, :create]
     resources :cypress_runs, only: [:create]
   end
 end

@@ -10,9 +10,9 @@ import {
   DASHBOARD_PATH,
   LOGIN_PATH,
 } from "components/routeConstants";
+import SSETimer from "components/SSETimer";
 import { useAuthState, useAuthDispatch } from "contexts/auth";
 import { useUserDispatch, useUserState } from "contexts/user";
-import Logger from "js-logger";
 import { PageLoader } from "neetoui";
 import PropTypes from "prop-types";
 import { Route, Switch, BrowserRouter } from "react-router-dom";
@@ -31,26 +31,6 @@ const Main = props => {
   const authDispatch = useAuthDispatch();
   const currentUser = userContextState || props?.user;
   const isLoggedIn = isPresent(authToken) && isPresent(currentUser);
-  useEffect(() => {
-    const sse = new EventSource("/api/v1/events", {
-      withCredentials: true,
-    });
-
-    function getRealtimeData(data) {
-      Logger.log(data); // process the data here,
-      // then pass it to state to be rendered
-    }
-    sse.onmessage = e => getRealtimeData(JSON.parse(e.data));
-    sse.onerror = () => {
-      // error log here
-
-      sse.close();
-    };
-
-    return () => {
-      sse.close();
-    };
-  }, []);
 
   useEffect(() => {
     userDispatch({ type: "SET_USER", payload: { user: props?.user } });
@@ -79,6 +59,7 @@ const Main = props => {
   return (
     <BrowserRouter>
       <ToastContainer />
+      <SSETimer />
       <Switch>
         {AUTH_ROUTES.map(route => (
           <Route
